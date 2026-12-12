@@ -18,7 +18,8 @@ from matriz.domain.entities import (
     METRIC_PRECIO_BOLSA,
 )
 from matriz.domain.errors import XMUnavailable
-from matriz.domain.ports import XMDataPort
+from matriz.domain.ports import AnalystPort, XMDataPort
+from matriz.domain.summary import ChartSummary
 
 APP = Path(__file__).parent.parent / "src" / "matriz" / "ui" / "app.py"
 
@@ -43,13 +44,26 @@ def _xm_falso() -> FakeXM:
     )
 
 
+class _AnalistaFalso:
+    """Devuelve un análisis fijo: la prueba comprueba que la app lo muestra."""
+
+    def analyze(self, resumen: ChartSummary) -> str:
+        return "La generación fue alta. Hay 7569.4 GWh y 99999 kWh de más."
+
+
+def _analista() -> AnalystPort:
+    return _AnalistaFalso()
+
+
 def _parchear(monkeypatch: pytest.MonkeyPatch, xm: XMDataPort) -> None:
     """Sustituye el contenedor real por uno falso y vacía la caché de Streamlit.
 
     La caché es necesaria: sin ella, una prueba podría recibir datos de la anterior.
     """
     st.cache_data.clear()
-    monkeypatch.setattr("matriz.ui.data.get_container", lambda: Container(xm=xm))
+    monkeypatch.setattr(
+        "matriz.ui.data.get_container", lambda: Container(xm=xm, analyst=_analista())
+    )
 
 
 def _app() -> AppTest:
@@ -70,6 +84,20 @@ def test_muestra_el_error_si_xm_no_responde(monkeypatch: pytest.MonkeyPatch) -> 
     assert not at.exception
     assert len(at.error) == 1
     assert "servidor caído" in at.error[0].value
+
+
+def test_el_boton_analizar_muestra_el_texto_y_avisa_cifras_sin_respaldo(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _parchear(monkeypatch, _xm_falso())
+    at = _app().run()
+    boton = [b for b in at.button if b.label == "Analizar con IA"]
+    assert len(boton) == 1
+    boton[0].click().run()
+    assert not at.exception
+    textos = [m.value for m in at.markdown]
+    assert any("La generación fue alta" in t for t in textos)
+    assert any("99999" in w.value for w in at.warning)  # cifra que no está en el resumen
 
 
 @pytest.mark.parametrize(

@@ -9,7 +9,9 @@ from matriz.domain.metrics import (
     porcentaje_renovable,
     total,
 )
+from matriz.domain.summary import resumen_generacion
 from matriz.i18n import t
+from matriz.ui.components.analisis import panel_analisis
 from matriz.ui.components.cargas import con_datos
 from matriz.ui.components.filtros import rango_actual
 from matriz.ui.components.formato import gwh_desde_kwh, numero
@@ -20,7 +22,8 @@ from matriz.ui.data import cargar_generacion
 st.title(t("gen.titulo"))
 st.caption(t("gen.subtitulo"))
 
-mix = con_datos(cargar_generacion, rango_actual())
+rango = rango_actual()
+mix = con_datos(cargar_generacion, rango)
 if mix is None:
     st.stop()
 
@@ -47,3 +50,5 @@ st.plotly_chart(
 
 participacion = participacion_por_fuente(mix)
 st.plotly_chart(dona(participacion, nombres="fuente", valores="kwh", titulo=t("gen.dona_titulo")))
+
+panel_analisis("generacion", resumen_generacion(mix, rango))

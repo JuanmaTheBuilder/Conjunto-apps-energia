@@ -4,7 +4,9 @@ import pandas as pd
 import streamlit as st
 
 from matriz.domain.metrics import hora_de_maximo, total
+from matriz.domain.summary import resumen_demanda
 from matriz.i18n import t
+from matriz.ui.components.analisis import panel_analisis
 from matriz.ui.components.cargas import con_datos
 from matriz.ui.components.filtros import rango_actual
 from matriz.ui.components.formato import gwh_desde_kwh, hora
@@ -15,7 +17,8 @@ from matriz.ui.data import cargar_demanda
 st.title(t("demanda.titulo"))
 st.caption(t("demanda.subtitulo"))
 
-demanda = con_datos(cargar_demanda, rango_actual())
+rango = rango_actual()
+demanda = con_datos(cargar_demanda, rango)
 if demanda is None:
     st.stop()
 
@@ -49,3 +52,5 @@ st.plotly_chart(
         ejes={"timestamp": t("demanda.eje_hora"), "gwh": t("demanda.eje_gwh")},
     )
 )
+
+panel_analisis("demanda", resumen_demanda(demanda, rango))

@@ -16,6 +16,7 @@ class Settings:
 
     analyst_backend: str
     analyst_model: str
+    ollama_url: str
     cache_dir: Path
 
 
@@ -31,6 +32,7 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
 
     return Settings(
         analyst_backend=env.get("ANALYST_BACKEND", "null"),
-        analyst_model=env.get("ANALYST_MODEL", "qwen2.5:1.5b"),
+        analyst_model=env.get("ANALYST_MODEL", "qwen2.5:0.5b"),
+        ollama_url=env.get("OLLAMA_URL", "http://localhost:11434"),
         cache_dir=Path(env.get("CACHE_DIR", "data/cache")),
     )

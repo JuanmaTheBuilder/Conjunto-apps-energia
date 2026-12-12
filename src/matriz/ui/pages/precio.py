@@ -3,7 +3,9 @@
 import streamlit as st
 
 from matriz.domain.metrics import perfil_horario, resumen_precio
+from matriz.domain.summary import resumen_precio_bolsa
 from matriz.i18n import t
+from matriz.ui.components.analisis import panel_analisis
 from matriz.ui.components.cargas import con_datos
 from matriz.ui.components.filtros import rango_actual
 from matriz.ui.components.formato import cop_kwh, hora
@@ -14,7 +16,8 @@ from matriz.ui.data import cargar_precio
 st.title(t("precio.titulo"))
 st.caption(t("precio.subtitulo"))
 
-precio = con_datos(cargar_precio, rango_actual())
+rango = rango_actual()
+precio = con_datos(cargar_precio, rango)
 if precio is None:
     st.stop()
 
@@ -53,3 +56,5 @@ st.plotly_chart(
         ejes={"hora": t("precio.eje_hora_dia"), "precio": t("precio.eje_precio")},
     )
 )
+
+panel_analisis("precio", resumen_precio_bolsa(precio, rango))

@@ -16,7 +16,7 @@
 | 1 | Fundación del proyecto | ✅ Hecho |
 | 2 | Datos de XM | ✅ Hecho |
 | 3 | Dashboard | ✅ Hecho |
-| 4 | IA base (sin entrenar) | ⏳ Pendiente |
+| 4 | IA base (sin entrenar) | ✅ Hecho |
 | 5 | Dataset de entrenamiento | ⏳ Pendiente |
 | 6 | Fine-tuning | ⏳ Pendiente |
 | 7 | Integración final | ⏳ Pendiente |
@@ -26,6 +26,31 @@ Leyenda: ✅ Hecho · 🔄 En curso · ⚠️ Parcial · ⏳ Pendiente.
 ---
 
 ## 2. Registro de cambios / ajustes
+
+### 2026-12-12 — IA base sin entrenar (Sprint 4)
+
+- **Contexto / motivo:** añadir un análisis en texto a cada gráfico con un modelo local ligero.
+- **Qué cambió:**
+  - `domain/summary.py`: cada gráfico se resume en 6–15 líneas de cifras. Es lo único que recibe el modelo.
+  - `domain/prompts.py`: prompt fijo en español y `mensajes_para()`, que usará también el entrenamiento.
+  - `domain/grounding.py`: detecta cifras del análisis que no están en el resumen. Ignora fechas y horas,
+    acepta redondeos y marca los números ambiguos como "7.569" para revisión.
+  - `infrastructure/ollama_analyst.py` (API de chat de Ollama, temperatura 0,2, máximo 220 tokens) y
+    `null_analyst.py` (IA desactivada).
+  - `application/analyze_chart.py`: nunca lanza error; devuelve el texto o el motivo, y las cifras sin respaldo.
+  - Botón "Analizar con IA" debajo de cada gráfico. El resultado se descarta si cambia el rango de fechas.
+  - `config.py` gana `OLLAMA_URL`; el modelo por defecto pasa a `qwen2.5:0.5b`.
+- **Verificación:**
+  - `ruff`, `mypy --strict`, `pytest` (83 pruebas) y `lint-imports` (3 contratos) en verde.
+  - Modelo `qwen2.5:0.5b` descargado en Ollama. Análisis real de 30 días de generación en **8,6 s**; todas
+    sus cifras están en el resumen.
+  - La app con Ollama apagado muestra el aviso "La IA no está disponible" y el resto sigue funcionando.
+- **Decisiones / riesgos:**
+  - `.env` local (ignorado por git) con `ANALYST_BACKEND=ollama`. Por defecto, sin `.env`, la IA está apagada.
+  - La comprobación de cifras es heurística: no detecta una explicación falsa sin números ni una causa inventada.
+  - El texto de los resúmenes está en español y vive en `domain/`; si se muestra en pantalla, pasará a `es.json`.
+- **Pendiente:** Sprint 5 (dataset de entrenamiento).
+
 
 ### 2026-12-12 — Dashboard (Sprint 3)
 
