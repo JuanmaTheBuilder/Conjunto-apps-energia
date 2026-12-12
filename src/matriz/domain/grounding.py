@@ -18,7 +18,12 @@ _NUMERO = re.compile(r"\d+(?:[.,]\d+)*")
 
 def cifras_sin_respaldo(analisis: str, resumen: ChartSummary) -> list[str]:
     """Devuelve las cifras del análisis que no aparecen en el resumen (tal como se escribieron)."""
-    permitidas = [_valor(t) for t in _cifras(resumen.as_text())]
+    return cifras_sin_respaldo_texto(analisis, resumen.as_text())
+
+
+def cifras_sin_respaldo_texto(analisis: str, resumen_texto: str) -> list[str]:
+    """Igual que `cifras_sin_respaldo`, pero recibe el texto del resumen (p. ej. del dataset)."""
+    permitidas = [_valor(t) for t in _cifras(resumen_texto)]
     sin_respaldo: list[str] = []
     for token in _cifras(analisis):
         valor = _valor(token)

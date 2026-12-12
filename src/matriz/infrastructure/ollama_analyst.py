@@ -36,9 +36,13 @@ class OllamaAnalyst:
         self._session: _Poster = session if session is not None else requests.Session()
 
     def analyze(self, resumen: ChartSummary) -> str:
+        return self.chat(mensajes_para(resumen))
+
+    def chat(self, mensajes: list[dict[str, str]]) -> str:
+        """Envía mensajes ya construidos (sistema + usuario) y devuelve el texto del modelo."""
         cuerpo = {
             "model": self._modelo,
-            "messages": mensajes_para(resumen),
+            "messages": mensajes,
             "stream": False,
             "options": {"temperature": TEMPERATURA, "num_predict": MAX_TOKENS},
         }
