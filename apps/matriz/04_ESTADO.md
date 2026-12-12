@@ -32,7 +32,6 @@ Leyenda: ✅ Hecho · 🔄 En curso · ⚠️ Parcial · ⏳ Pendiente.
 - **Contexto / motivo:** publicar el dashboard junto a los proyectos Pronóstico solar y Detector de
   fallas en un portal web (Vercel) que embebe cada app desplegada en Streamlit Community Cloud.
 - **Qué cambió:**
-  - `requirements.txt` con `.`: Streamlit Cloud instala el paquete `matriz` desde `pyproject.toml`.
   - `.streamlit/config.toml`: tema visual común con el portal y los otros dos proyectos.
   - `Container.ia_activada` (en `composition.py`): es `False` si `ANALYST_BACKEND` no es `ollama`. En
     ese caso `panel_analisis` no dibuja el botón "Analizar con IA" (en la nube no hay Ollama).
@@ -42,7 +41,14 @@ Leyenda: ✅ Hecho · 🔄 En curso · ⚠️ Parcial · ⏳ Pendiente.
   verde. `mypy` solo reporta los 3 avisos previos de `training/finetune.py` (torch/peft/transformers no
   instalados sin el extra `train`). Conexión a XM con `certifi` (sin truststore) comprobada: el
   servidor ya envía el certificado intermedio, así que en Linux funciona sin cambios en `xm_client.py`.
-- **Despliegue:** main file `src/matriz/ui/app.py`, Python 3.12, sin secretos (IA apagada por defecto).
+- **Monorepo:** el proyecto vive ahora en `apps/matriz/` del repositorio `Conjunto-apps-energia`
+  (traído con `git subtree`, conserva el historial). Para Streamlit Cloud se añadió
+  `streamlit_app.py`, que pone `src/` en el `sys.path` y ejecuta `src/matriz/ui/app.py`; por eso
+  `requirements.txt` lista las dependencias de `[project]` en vez de instalar el paquete, y
+  `ui/app.py` usa rutas absolutas para las páginas.
+- **Despliegue:** main file `apps/matriz/streamlit_app.py`, Python 3.12, sin secretos (IA apagada por
+  defecto). Si se añade una dependencia en `pyproject.toml`, hay que añadirla también en
+  `requirements.txt`.
 - **Riesgos:** la caché Parquet en Streamlit Cloud es efímera (se vuelve a descargar al reiniciar); si
   XM vuelve a omitir el intermedio, habrá que incluirlo en un bundle de certificados.
 

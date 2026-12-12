@@ -1,53 +1,74 @@
-# Energía en Colombia · Portal de proyectos
+# Conjunto de apps de energía
 
-Portal web que reúne tres proyectos de energía en una sola página, con un recorrido de lo general a lo particular:
+Un solo repositorio con tres proyectos de energía y un portal web que los presenta juntos, de lo general a lo particular:
 
-1. **[Matriz energética de Colombia](https://github.com/JuanmaTheBuilder/Dashboard_Matriz_energetica)**: generación, demanda y precio de bolsa con datos reales de XM.
-2. **[Pronóstico solar a 24–72 h](https://github.com/JuanmaTheBuilder/Pronostico_solar)**: cuánto producirá una planta de 100 kW en Medellín.
-3. **[Detector de fallas y anomalías](https://github.com/JuanmaTheBuilder/Detector-de-fallas-y-anomalias)**: si esa planta produce lo que debería.
+| # | Proyecto | Carpeta | Datos |
+|---|---|---|---|
+| 1 | **Matriz energética de Colombia**: generación por fuente, demanda y precio de bolsa | [`apps/matriz`](apps/matriz) | Reales (API de XM, en vivo) |
+| 2 | **Pronóstico solar a 24–72 h** de una planta de 100 kW en Medellín | [`apps/pronostico`](apps/pronostico) | Clima real, producción simulada |
+| 3 | **Detector de fallas y anomalías** en esa planta | [`apps/detector`](apps/detector) | Simulados |
 
-## Cómo está armado
+Cada carpeta de `apps/` conserva el historial de su repositorio original y su propio README.
 
-Las tres apps son de **Streamlit** (Python). Vercel no puede ejecutar Streamlit, así que:
-
-- Cada app se despliega gratis en **Streamlit Community Cloud** desde su propio repositorio.
-- Este portal es un **sitio estático** (HTML + CSS + JS, sin build) que se publica en **Vercel** y muestra cada app embebida (`?embed=true`).
-- Las tres apps y el portal usan la misma paleta (ver `.streamlit/config.toml` en cada repo y `assets/styles.css`).
+## Estructura
 
 ```
-index.html            portada con las 3 tarjetas
-matriz.html           página de cada proyecto (el contenido lo dibuja assets/app.js)
-pronostico.html
-detector.html
-assets/proyectos.js   textos, cifras y URLs de cada proyecto  <- aquí se pegan las URLs de Streamlit
-assets/app.js         navegación, portada y páginas de proyecto
-assets/styles.css     estilos
-vercel.json           URLs limpias: /matriz, /pronostico, /detector
+index.html, matriz.html,      portal estático (se publica en Vercel)
+pronostico.html, detector.html
+assets/proyectos.js           textos, cifras y URLs de cada app  <- aquí se pegan las URLs de Streamlit
+assets/app.js, styles.css     navegación, páginas y estilos
+vercel.json, .vercelignore    URLs limpias (/matriz…) y exclusión de apps/ del sitio
+.streamlit/config.toml        tema común de las 3 apps (Streamlit Cloud lo lee de la raíz)
+apps/matriz/                  app Streamlit (paquete Python por capas, ver su CLAUDE.md y 0X_*.md)
+apps/pronostico/              app Streamlit + scripts del modelo
+apps/detector/                app Streamlit + scripts de simulación y detección
 ```
+
+## Por qué Vercel + Streamlit Cloud
+
+Las tres apps son de **Streamlit** y Vercel no puede ejecutar Streamlit (necesita un servidor siempre encendido). Por eso:
+
+- Las apps se despliegan gratis en **Streamlit Community Cloud**, las tres desde este mismo repositorio.
+- El portal es un sitio estático en **Vercel** que muestra cada app embebida (`?embed=true`).
 
 ## Despliegue
 
 ### 1. Las apps en Streamlit Community Cloud
 
-En [share.streamlit.io](https://share.streamlit.io), inicia sesión con GitHub y crea una app por repositorio (en *Advanced settings* elige Python 3.12):
+En [share.streamlit.io](https://share.streamlit.io), inicia sesión con GitHub y crea **tres apps** desde este repositorio (rama `main`, y en *Advanced settings* Python 3.12):
 
-| Repositorio | Rama | Archivo principal |
-|---|---|---|
-| Dashboard_Matriz_energetica | main | `src/matriz/ui/app.py` |
-| Pronostico_solar | main | `app.py` |
-| Detector-de-fallas-y-anomalias | main | `app.py` |
+| App | Archivo principal |
+|---|---|
+| Matriz energética | `apps/matriz/streamlit_app.py` |
+| Pronóstico solar | `apps/pronostico/app.py` |
+| Detector de fallas | `apps/detector/app.py` |
 
-La Matriz no necesita secretos: sin `ANALYST_BACKEND` la IA queda apagada y el botón no aparece.
+Streamlit Cloud usa el `requirements.txt` que está junto a cada archivo principal. La Matriz no necesita secretos: sin `ANALYST_BACKEND` la IA queda apagada y su botón no aparece.
 
 ### 2. Conectar las URLs
 
-Copia la URL de cada app (por ejemplo `https://matriz-energetica.streamlit.app`) en el campo `app` del proyecto correspondiente en `assets/proyectos.js`. Mientras esté vacío, la página muestra un aviso en lugar de la app.
+Copia la URL de cada app (por ejemplo `https://matriz-energetica.streamlit.app`) en el campo `app` de su proyecto en `assets/proyectos.js` y haz commit. Mientras esté vacío, la página muestra un aviso en lugar de la app.
 
 ### 3. El portal en Vercel
 
-Sube este repositorio a GitHub, entra a [vercel.com/new](https://vercel.com/new), impórtalo y despliega con *Framework Preset: Other* (sin comando de build ni carpeta de salida).
+En [vercel.com/new](https://vercel.com/new) importa este repositorio con *Framework Preset: Other*, sin comando de build ni carpeta de salida (directorio raíz: `./`). Cada push a `main` lo vuelve a publicar.
+
+## Correr en local
+
+```bash
+py -3.12 -m venv .venv
+.venv\Scripts\activate
+pip install -r apps/matriz/requirements.txt -r apps/pronostico/requirements.txt -r apps/detector/requirements.txt
+
+streamlit run apps/matriz/streamlit_app.py --server.port 8501
+streamlit run apps/pronostico/app.py --server.port 8502
+streamlit run apps/detector/app.py --server.port 8503
+python -m http.server 5500   # el portal (las URLs limpias /matriz… solo funcionan en Vercel; en local usa /matriz.html)
+```
+
+Para las pruebas y revisores de la Matriz: `cd apps/matriz && pip install -e ".[dev]"` y luego `pytest`, `ruff check .`, `mypy`, `lint-imports`.
 
 ## Notas
 
-- Las apps gratuitas de Streamlit se duermen tras unos días sin visitas; la primera carga puede mostrar un botón para despertarlas y tardar unos 30 s.
+- Las apps gratuitas de Streamlit se duermen tras unos días sin visitas; la primera carga puede tardar unos 30 s.
 - Los datos del Pronóstico (producción) y del Detector son **simulados**; los de la Matriz son reales.

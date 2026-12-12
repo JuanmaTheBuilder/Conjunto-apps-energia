@@ -24,7 +24,7 @@ window.PROYECTOS = [
     ],
     tecnologia: ["Python", "Streamlit", "pandas", "Plotly", "API de XM"],
     app: "",
-    repo: "https://github.com/JuanmaTheBuilder/Dashboard_Matriz_energetica",
+    repo: "https://github.com/JuanmaTheBuilder/Conjunto-apps-energia/tree/main/apps/matriz",
   },
   {
     id: "pronostico",
@@ -48,7 +48,7 @@ window.PROYECTOS = [
     ],
     tecnologia: ["Python", "scikit-learn", "pvlib", "Open-Meteo", "Streamlit"],
     app: "",
-    repo: "https://github.com/JuanmaTheBuilder/Pronostico_solar",
+    repo: "https://github.com/JuanmaTheBuilder/Conjunto-apps-energia/tree/main/apps/pronostico",
   },
   {
     id: "detector",
@@ -72,6 +72,6 @@ window.PROYECTOS = [
     ],
     tecnologia: ["Python", "pvlib", "scikit-learn", "Isolation Forest", "Streamlit"],
     app: "",
-    repo: "https://github.com/JuanmaTheBuilder/Detector-de-fallas-y-anomalias",
+    repo: "https://github.com/JuanmaTheBuilder/Conjunto-apps-energia/tree/main/apps/detector",
   },
 ];

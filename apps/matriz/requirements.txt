@@ -1,2 +1,9 @@
-# Dependencias para Streamlit Community Cloud: instala el paquete "matriz" desde pyproject.toml.
-.
+# Dependencias para Streamlit Community Cloud (las mismas de [project] en pyproject.toml).
+# El paquete no se instala: streamlit_app.py añade src/ al sys.path.
+streamlit>=1.40
+python-dotenv>=1.0
+pandas>=2.2
+pyarrow>=17
+requests>=2.32
+truststore>=0.10
+plotly>=5.24

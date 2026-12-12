@@ -1,0 +1,15 @@
+# Tema común de las 3 apps. Streamlit Cloud lee este archivo de la raíz del repo; cada app
+# tiene una copia en apps/<app>/.streamlit/ para cuando se ejecuta en local desde su carpeta.
+[theme]
+base = "light"
+primaryColor = "#C2410C"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F6F4EF"
+textColor = "#1C1917"
+font = "sans serif"
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false

@@ -1,2 +1,10 @@
 .claude/
 .vercel/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Caché de datos de XM cuando la Matriz corre desde la raíz (Streamlit Cloud)
+data/cache/
