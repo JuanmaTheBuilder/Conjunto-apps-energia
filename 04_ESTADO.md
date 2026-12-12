@@ -17,7 +17,7 @@
 | 2 | Datos de XM | ✅ Hecho |
 | 3 | Dashboard | ✅ Hecho |
 | 4 | IA base (sin entrenar) | ✅ Hecho |
-| 5 | Dataset de entrenamiento | ⏳ Pendiente |
+| 5 | Dataset de entrenamiento | ✅ Hecho (revisión manual pendiente) |
 | 6 | Fine-tuning | ⏳ Pendiente |
 | 7 | Integración final | ⏳ Pendiente |
 
@@ -26,6 +26,30 @@ Leyenda: ✅ Hecho · 🔄 En curso · ⚠️ Parcial · ⏳ Pendiente.
 ---
 
 ## 2. Registro de cambios / ajustes
+
+### 2026-12-12 — Dataset de entrenamiento (Sprint 5)
+
+- **Contexto / motivo:** preparar ejemplos "resumen → análisis" con datos reales de XM.
+- **Qué cambió:**
+  - `training/plantillas.py`: redacta de 3 a 5 frases por gráfico con las mismas cifras del resumen, con
+    variantes de redacción elegidas con semilla fija.
+  - `training/construir_dataset.py`: descarga 25 meses desde la caché, toma ventanas aleatorias de 7 a 28
+    días y escribe `train.jsonl` y `eval.jsonl`. Usa el mismo prompt (`domain/prompts.py`) que la app.
+  - Divisón sin solapamiento: entrenamiento de dic-2024 a oct-2026; evaluación, solo nov-2026.
+- **Archivos:** `training/data/train.jsonl` (1.035 ejemplos: 345 por tipo), `training/data/eval.jsonl`
+  (20 casos: 7 generación, 7 demanda, 6 precio).
+- **Verificación:**
+  - 0 de 1.035 análisis de entrenamiento tienen cifras sin respaldo en su resumen.
+  - Formato de chat válido (sistema, usuario, asistente).
+  - 24 análisis de entrenamiento repetidos (2,3 %); se dejan porque son pocos.
+  - `pytest` (92 pruebas) y los demás revisores en verde.
+- **Decisiones / riesgos:**
+  - Los análisis de entrenamiento son **plantillas**, no redacción humana: el modelo aprenderá el estilo
+    de las plantillas. Por eso la revisión manual de una muestra sigue pendiente.
+  - Las cifras del análisis se redondean igual que las del resumen, así que el modelo aprende a copiar
+    cifras, no a calcularlas.
+- **Pendiente:** revisión manual de una muestra de ejemplos; Sprint 6 (fine-tuning en CPU).
+
 
 ### 2026-12-12 — IA base sin entrenar (Sprint 4)
 
