@@ -15,7 +15,7 @@
   };
 
   const urlEmbebida = (app) => {
-    const u = new URL(app);
+    const u = new URL(app, window.location.origin);
     u.searchParams.set("embed", "true");
     return u.toString();
   };
@@ -24,7 +24,7 @@
   function navegacion() {
     const enlaces = proyectos.map((p) =>
       el("a", {
-        href: `/${p.id}`,
+        href: `/${p.id}/`,
         class: p.id === actual ? "activo" : "",
         ...(p.id === actual ? { "aria-current": "page" } : {}),
       },
@@ -55,7 +55,7 @@
   // ---------- Portada ----------
   function portada() {
     const tarjetas = proyectos.map((p) =>
-      el("a", { href: `/${p.id}`, class: "tarjeta" },
+      el("a", { href: `/${p.id}/`, class: "tarjeta" },
         el("span", { class: "tarjeta-paso", text: p.paso }),
         el("h2", { text: p.titulo }),
         el("p", { class: "pregunta", text: p.pregunta }),
@@ -91,13 +91,13 @@
       });
       const cargando = el("div", { class: "cargando" },
         el("span", { class: "spinner", "aria-hidden": "true" }),
-        el("p", { text: "Cargando la aplicación… Si estaba dormida, Streamlit tarda unos 30 segundos en despertarla." }));
+        el("p", { text: "Cargando la aplicación… La primera visita puede tardar unos segundos mientras el servidor arranca." }));
       marco.addEventListener("load", () => cargando.remove());
       visor = el("div", { class: "visor" }, cargando, marco);
     } else {
       visor = el("div", { class: "visor visor-vacio" },
-        el("p", { text: "Esta aplicación aún no está desplegada en Streamlit Community Cloud." }),
-        el("p", { class: "pequeno", text: "Cuando lo esté, pega su URL en assets/proyectos.js (campo «app»)." }));
+        el("p", { text: "Esta aplicación no está disponible." }),
+        el("p", { class: "pequeno", text: "Revisa el campo «app» en web/assets/proyectos.js." }));
     }
 
     document.title = `${p.titulo} · Energía en Colombia`;
@@ -118,13 +118,13 @@
             p.tecnologia.map((t) => el("li", { text: t }))))),
       cifras(p),
       el("section", { "aria-label": "Aplicación interactiva" }, visor),
-      el("a", { class: "siguiente", href: `/${siguiente.id}` },
+      el("a", { class: "siguiente", href: `/${siguiente.id}/` },
         el("span", { text: i + 1 < proyectos.length ? "Siguiente proyecto" : "Volver al primero" }),
         el("strong", { text: `${siguiente.paso} · ${siguiente.titulo} →` })));
   }
 
   const pie = () => el("footer", { class: "pie" },
-    el("p", { text: "Proyectos educativos. Las apps interactivas corren en Streamlit Community Cloud y se muestran embebidas." }));
+    el("p", { text: "Proyectos educativos. Las apps interactivas son de Streamlit y se sirven desde este mismo sitio." }));
 
   const p = proyectos.find((x) => x.id === actual);
   document.body.append(navegacion(), p ? paginaProyecto(p) : portada(), pie());

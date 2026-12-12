@@ -13,45 +13,33 @@ Cada carpeta de `apps/` conserva el historial de su repositorio original y su pr
 ## Estructura
 
 ```
-index.html, matriz.html,      portal estático (se publica en Vercel)
-pronostico.html, detector.html
-assets/proyectos.js           textos, cifras y URLs de cada app  <- aquí se pegan las URLs de Streamlit
-assets/app.js, styles.css     navegación, páginas y estilos
-vercel.json, .vercelignore    URLs limpias (/matriz…) y exclusión de apps/ del sitio
-.streamlit/config.toml        tema común de las 3 apps (Streamlit Cloud lo lee de la raíz)
-apps/matriz/                  app Streamlit (paquete Python por capas, ver su CLAUDE.md y 0X_*.md)
-apps/pronostico/              app Streamlit + scripts del modelo
-apps/detector/                app Streamlit + scripts de simulación y detección
+vercel.json                   services: portal estático + 3 apps en contenedores, y sus rutas
+web/                          portal estático (service "portal", en /)
+  index.html, matriz/, pronostico/, detector/
+  assets/proyectos.js         textos, cifras y rutas de cada app
+  assets/app.js, styles.css   navegación, páginas y estilos
+apps/matriz/                  app Streamlit (Dockerfile, paquete Python por capas)
+apps/pronostico/              app Streamlit + scripts del modelo (Dockerfile)
+apps/detector/                app Streamlit + scripts de simulación (Dockerfile)
+.streamlit/config.toml        tema común (Streamlit Cloud lo lee de la raíz)
 ```
 
-## Por qué Vercel + Streamlit Cloud
+## Cómo se despliega en Vercel
 
-Las tres apps son de **Streamlit** y Vercel no puede ejecutar Streamlit (necesita un servidor siempre encendido). Por eso:
+Vercel publica el repositorio como **un solo proyecto con varios services** (`vercel.json`):
 
-- Las apps se despliegan gratis en **Streamlit Community Cloud**, las tres desde este mismo repositorio.
-- El portal es un sitio estático en **Vercel** que muestra cada app embebida (`?embed=true`).
+| Service | Ruta pública | Qué es |
+|---|---|---|
+| `portal` | `/` | Sitio estático de `web/` |
+| `matriz` | `/apps/matriz/` | Contenedor con `apps/matriz/Dockerfile` |
+| `pronostico` | `/apps/pronostico/` | Contenedor con `apps/pronostico/Dockerfile` |
+| `detector` | `/apps/detector/` | Contenedor con `apps/detector/Dockerfile` |
 
-## Despliegue
+Vercel no puede ejecutar Streamlit como función normal, así que cada app va en un contenedor. Cada Dockerfile arranca Streamlit con `--server.baseUrlPath=apps/<app>`, que debe coincidir con la ruta de la tabla. El portal muestra cada app en un `iframe` del mismo dominio, así que no hay bindings entre services: las apps no se llaman entre sí.
 
-### 1. Las apps en Streamlit Community Cloud
+Cambiar la ruta de una app implica tres cambios que deben coincidir: `vercel.json`, `--server.baseUrlPath` del Dockerfile y el campo `app` de `web/assets/proyectos.js`.
 
-En [share.streamlit.io](https://share.streamlit.io), inicia sesión con GitHub y crea **tres apps** desde este repositorio (rama `main`, y en *Advanced settings* Python 3.12):
-
-| App | Archivo principal |
-|---|---|
-| Matriz energética | `apps/matriz/streamlit_app.py` |
-| Pronóstico solar | `apps/pronostico/app.py` |
-| Detector de fallas | `apps/detector/app.py` |
-
-Streamlit Cloud usa el `requirements.txt` que está junto a cada archivo principal. La Matriz no necesita secretos: sin `ANALYST_BACKEND` la IA queda apagada y su botón no aparece.
-
-### 2. Conectar las URLs
-
-Copia la URL de cada app (por ejemplo `https://matriz-energetica.streamlit.app`) en el campo `app` de su proyecto en `assets/proyectos.js` y haz commit. Mientras esté vacío, la página muestra un aviso en lugar de la app.
-
-### 3. El portal en Vercel
-
-En [vercel.com/new](https://vercel.com/new) importa este repositorio con *Framework Preset: Other*, sin comando de build ni carpeta de salida (directorio raíz: `./`). Cada push a `main` lo vuelve a publicar.
+Alternativa sin contenedores: desplegar cada app en Streamlit Community Cloud y apuntar el campo `app` a su URL. Vercel entonces solo sirve el portal.
 
 ## Correr en local
 

@@ -1,6 +1,6 @@
 // Configuración de los 3 proyectos que muestra el portal.
-// Cuando despliegues cada app en Streamlit Community Cloud, pega su URL en `app`
-// (por ejemplo "https://matriz-energetica.streamlit.app"). Vacío = muestra un aviso.
+// `app` es la ruta donde Vercel sirve cada app de Streamlit (ver vercel.json). Debe coincidir
+// con --server.baseUrlPath del Dockerfile de la app. Vacío = muestra un aviso en lugar de la app.
 window.PROYECTOS = [
   {
     id: "matriz",
@@ -23,7 +23,7 @@ window.PROYECTOS = [
       "Calcula los indicadores: energía total, % renovable, fuente dominante, hora pico y precio promedio.",
     ],
     tecnologia: ["Python", "Streamlit", "pandas", "Plotly", "API de XM"],
-    app: "",
+    app: "/apps/matriz/",
     repo: "https://github.com/JuanmaTheBuilder/Conjunto-apps-energia/tree/main/apps/matriz",
   },
   {
@@ -47,7 +47,7 @@ window.PROYECTOS = [
       "Pronostica a 24, 48 y 72 h con un clima con error creciente y lo evalúa en el 20 % final.",
     ],
     tecnologia: ["Python", "scikit-learn", "pvlib", "Open-Meteo", "Streamlit"],
-    app: "",
+    app: "/apps/pronostico/",
     repo: "https://github.com/JuanmaTheBuilder/Conjunto-apps-energia/tree/main/apps/pronostico",
   },
   {
@@ -71,7 +71,7 @@ window.PROYECTOS = [
       "Método B: un Isolation Forest marca las combinaciones de valores más raras; ambos se evalúan con precisión, recall y F1.",
     ],
     tecnologia: ["Python", "pvlib", "scikit-learn", "Isolation Forest", "Streamlit"],
-    app: "",
+    app: "/apps/detector/",
     repo: "https://github.com/JuanmaTheBuilder/Conjunto-apps-energia/tree/main/apps/detector",
   },
 ];

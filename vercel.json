@@ -1,4 +1,32 @@
 {
-  "cleanUrls": true,
-  "trailingSlash": false
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "portal": {
+      "root": "web"
+    },
+    "matriz": {
+      "root": "apps/matriz",
+      "runtime": "container",
+      "entrypoint": "Dockerfile"
+    },
+    "pronostico": {
+      "root": "apps/pronostico",
+      "runtime": "container",
+      "entrypoint": "Dockerfile"
+    },
+    "detector": {
+      "root": "apps/detector",
+      "runtime": "container",
+      "entrypoint": "Dockerfile"
+    }
+  },
+  "rewrites": [
+    { "source": "/apps/matriz", "destination": { "service": "matriz" } },
+    { "source": "/apps/matriz/(.*)", "destination": { "service": "matriz" } },
+    { "source": "/apps/pronostico", "destination": { "service": "pronostico" } },
+    { "source": "/apps/pronostico/(.*)", "destination": { "service": "pronostico" } },
+    { "source": "/apps/detector", "destination": { "service": "detector" } },
+    { "source": "/apps/detector/(.*)", "destination": { "service": "detector" } },
+    { "source": "/(.*)", "destination": { "service": "portal" } }
+  ]
 }
