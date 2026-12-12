@@ -1,0 +1,8 @@
+pandas
+numpy
+pvlib
+scikit-learn
+matplotlib
+streamlit
+plotly
+requests
