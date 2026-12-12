@@ -1,0 +1,24 @@
+# Entorno y secretos
+.venv/
+.env
+
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.import_linter_cache/
+
+# Datos descargados (se pueden volver a bajar de XM)
+data/cache/
+
+# Modelos y artefactos de entrenamiento
+*.gguf
+training/output/
+
+# Editor / SO
+.vscode/
+.idea/
+.DS_Store
