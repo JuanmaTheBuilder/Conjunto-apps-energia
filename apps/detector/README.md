@@ -1,0 +1,125 @@
+# Detector de fallas y anomalías en una planta solar fotovoltaica
+
+> **Aviso: todos los datos de este proyecto son SIMULADOS.** No provienen de una planta real.
+> Es un prototipo educativo para entender el problema y los métodos, no una herramienta de operación.
+
+## Qué problema resuelve
+
+Una planta solar produce menos de lo que debería cuando algo falla: el panel se ensucia, una sombra
+tapa parte de los módulos, el inversor se cae o el sensor se queda pegado mostrando siempre el mismo valor.
+Detectar estas situaciones a tiempo permite programar limpieza o mantenimiento y recuperar energía.
+
+Este proyecto muestra cómo comparar la producción **esperada** (lo que debería producir según el sol y la temperatura)
+con la **medida** (lo que reporta el sistema) y marcar las horas anómalas.
+
+Planta simulada: 100 kW, Medellín (lat 6.25, lon -75.57, altitud 1495 m, zona horaria America/Bogota), 90 días horarios.
+
+## Estructura
+
+```
+datos/                  CSV generados por los scripts
+src/simulacion.py       paso 2: producción esperada con pvlib
+src/fallas.py           paso 3: inyecta fallas conocidas en la producción medida
+src/deteccion.py        paso 4: método A (residuo) y método B (Isolation Forest)
+src/evaluacion.py       paso 5: precisión, recall y F1 por método y por tipo de falla
+app.py                  paso 6: aplicación Streamlit
+requirements.txt
+```
+
+## Cómo funciona (los 3 pasos)
+
+1. **Simulación de la producción esperada.** Con pvlib se calcula la irradiancia de cielo despejado en Medellín,
+   hora a hora. Cada día se multiplica por un factor de nubosidad aleatorio (con semilla fija, así el resultado
+   siempre es el mismo) y se convierte en potencia con una fórmula sencilla que incluye la temperatura.
+2. **Inyección de fallas.** Se copia la producción esperada, se añade un ruido de medición de ~2 % y se
+   introducen cuatro fallas en fechas conocidas:
+   - **Suciedad:** pérdida gradual hasta 12 % durante 20 días (2025-01-11 a 2025-01-30).
+   - **Sombra parcial:** −35 % entre las 15:00 y las 17:00 durante 10 días (2025-02-05 a 2025-02-14).
+   - **Inversor caído:** producción 0 durante 6 horas en 2 días (2025-02-25 y 2025-03-12).
+   - **Sensor trabado:** el valor se queda constante durante 8 horas (2025-03-20).
+
+   Como sabemos dónde están las fallas, la columna `etiqueta_real` sirve como respuesta correcta.
+3. **Detección y evaluación.** Solo se analizan horas con sol (irradiancia > 50 W/m²).
+   - **Método A (residuo):** `residuo = medida − esperada`, y se marca anomalía si el residuo relativo
+     supera un umbral. El umbral es **5 veces la desviación del ruido normal**. Esa desviación se mide en las horas
+     sin falla: vale 2,02 %, así que el umbral queda en **10,1 %**. Con ese valor hay 0 falsas alarmas en 728 horas normales con sol.
+   - **Método B (Isolation Forest):** el algoritmo de scikit-learn aprende qué combinaciones de residuo, hora del día
+     e irradiancia son raras y las marca. Se fijó `contamination=0.10`, es decir, se supone que ~10 % de las horas con sol son anómalas.
+   - Se comparan las predicciones con `etiqueta_real` y se calculan precisión, recall y F1.
+
+## Cómo correrlo
+
+Requisito: Python 3.11 o superior (probado con 3.12).
+
+```bash
+# 1. Crear y activar el entorno virtual (Windows)
+py -3.12 -m venv .venv
+.venv\Scripts\activate
+
+# 2. Instalar dependencias
+pip install -r requirements.txt
+
+# 3. Ejecutar los pasos en orden (desde la carpeta del proyecto)
+python src/simulacion.py
+python src/fallas.py
+python src/deteccion.py
+python src/evaluacion.py
+
+# 4. Abrir la aplicación
+streamlit run app.py
+```
+
+En macOS o Linux, la activación del entorno es `source .venv/bin/activate`.
+
+## Resultados
+
+Métricas obtenidas al ejecutar `src/evaluacion.py` (90 días, solo horas con sol: 984).
+VP = verdaderos positivos, FP = falsos positivos, FN = falsos negativos.
+Las filas "global" usan todas las horas con sol; las demás usan las horas normales más las horas de ese tipo de falla.
+
+| Método | Subconjunto | Precisión | Recall | F1 | VP | FP | FN |
+|---|---|---|---|---|---|---|---|
+| Residuo (A) | global | 1.000 | 0.301 | 0.462 | 77 | 0 | 179 |
+| Residuo (A) | suciedad | 1.000 | 0.176 | 0.299 | 38 | 0 | 178 |
+| Residuo (A) | sombra | 1.000 | 1.000 | 1.000 | 20 | 0 | 0 |
+| Residuo (A) | inversor | 1.000 | 1.000 | 1.000 | 12 | 0 | 0 |
+| Residuo (A) | sensor | 1.000 | 0.875 | 0.933 | 7 | 0 | 1 |
+| Isolation Forest (B) | global | 0.737 | 0.285 | 0.411 | 73 | 26 | 183 |
+| Isolation Forest (B) | suciedad | 0.567 | 0.157 | 0.246 | 34 | 26 | 182 |
+| Isolation Forest (B) | sombra | 0.435 | 1.000 | 0.606 | 20 | 26 | 0 |
+| Isolation Forest (B) | inversor | 0.316 | 1.000 | 0.480 | 12 | 26 | 0 |
+| Isolation Forest (B) | sensor | 0.212 | 0.875 | 0.341 | 7 | 26 | 1 |
+
+**Lectura de los resultados:**
+
+- **Sombra e inversor:** el método A los detecta todos y sin falsas alarmas. Son caídas grandes (−35 % y −100 %)
+  y sostenidas, muy por encima del umbral de 10 %.
+- **Sensor trabado:** el método A detecta 7 de 8 horas. La única que se escapa es la de las 08:00: el valor
+  congelado es justamente el de esa hora, así que su residuo es ~0 por construcción. Entre las 09:00 y las 15:00
+  la diferencia supera el umbral (entre −36 % y −57 %).
+- **Suciedad:** es casi invisible para ambos métodos (recall 17,6 % con el método A). Es esperable: la pérdida crece
+  despacio y solo supera el 10 % en los últimos 4 de los 20 días. Hasta entonces, cada hora queda por debajo del umbral.
+  Para detectarla habría que comparar tendencias a lo largo de semanas, no horas aisladas.
+- **Isolation Forest:** tiene más recall en sombra e inversor, pero produce 26 falsas alarmas. Como su proporción
+  de anomalías es fija (10 %), marca las horas más raras aunque sean normales. Por eso su F1 global (0,411) es menor
+  que el del método A (0,462).
+- **Conclusión:** para estas fallas, la regla simple basada en el residuo funciona mejor. El Isolation Forest sirve
+  como segunda opinión y es útil cuando no conocemos la forma exacta de la falla.
+
+## Limitaciones
+
+- **Los datos son simulados.** La producción esperada sale de un modelo, y las fallas se inyectan con reglas fijas
+  y conocidas. Las métricas describen cómo se comportan los métodos sobre este escenario controlado, no sobre una planta real.
+- **El ruido es el de la simulación** (~2 %). En una planta real habrá más ruido, valores faltantes, desconexiones del
+  registro y cambios de clima que no se modelan aquí.
+- **El umbral se calibró con las horas normales conocidas** (usando `etiqueta_real`). En la práctica, esa
+  información no existe; habría que calibrarlo con un periodo de referencia en el que se sepa que la planta funcionaba bien.
+- **Con datos reales cambiaría:**
+  - Fuente de datos: registros SCADA o del inversor (potencia por intervalo de 1 a 15 minutos), no una serie generada.
+  - Irradiancia medida con piranómetro en el sitio (o un sensor de plano del módulo), en lugar de cielo despejado de pvlib.
+  - Modelo de potencia esperada calibrado con la propia planta (por ejemplo PVWatts con parámetros reales de los módulos,
+    inclinación y orientación) y con la temperatura medida.
+  - Etiquetas reales de mantenimiento (cuándo se limpió, cuándo se reparó) para validar las predicciones.
+  - Tratamiento de datos faltantes, desconexiones y horas de arranque y apagado.
+  - Comparación de tendencias con ventanas de días o semanas, para captar fallas graduales como la suciedad.
+  - Un umbral y un parámetro `contamination` ajustados con datos de la propia planta.

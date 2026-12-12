@@ -1,0 +1,11 @@
+metodo,subconjunto,precision,recall,f1,verdaderos_positivos,falsos_positivos,falsos_negativos
+Residuo (A),global,1.0,0.30078125,0.4624624624624625,77,0,179
+Residuo (A),suciedad,1.0,0.17592592592592593,0.2992125984251969,38,0,178
+Residuo (A),sombra,1.0,1.0,1.0,20,0,0
+Residuo (A),inversor,1.0,1.0,1.0,12,0,0
+Residuo (A),sensor,1.0,0.875,0.9333333333333333,7,0,1
+Isolation Forest (B),global,0.7373737373737373,0.28515625,0.4112676056338028,73,26,183
+Isolation Forest (B),suciedad,0.5666666666666667,0.1574074074074074,0.2463768115942029,34,26,182
+Isolation Forest (B),sombra,0.43478260869565216,1.0,0.6060606060606061,20,26,0
+Isolation Forest (B),inversor,0.3157894736842105,1.0,0.48,12,26,0
+Isolation Forest (B),sensor,0.21212121212121213,0.875,0.34146341463414637,7,26,1
