@@ -27,6 +27,25 @@ Leyenda: ✅ Hecho · 🔄 En curso · ⚠️ Parcial · ⏳ Pendiente.
 
 ## 2. Registro de cambios / ajustes
 
+### 2026-12-12 — Despliegue en Streamlit Community Cloud (fuera de sprint)
+
+- **Contexto / motivo:** publicar el dashboard junto a los proyectos Pronóstico solar y Detector de
+  fallas en un portal web (Vercel) que embebe cada app desplegada en Streamlit Community Cloud.
+- **Qué cambió:**
+  - `requirements.txt` con `.`: Streamlit Cloud instala el paquete `matriz` desde `pyproject.toml`.
+  - `.streamlit/config.toml`: tema visual común con el portal y los otros dos proyectos.
+  - `Container.ia_activada` (en `composition.py`): es `False` si `ANALYST_BACKEND` no es `ollama`. En
+    ese caso `panel_analisis` no dibuja el botón "Analizar con IA" (en la nube no hay Ollama).
+  - `ui/components/analisis.py` lee `data.get_container()` a través del módulo, para que las pruebas
+    que sustituyen el contenedor lo apliquen siempre.
+- **Verificación:** `ruff`, `pytest` (109 pruebas, 1 nueva: sin IA no hay botón) y `lint-imports` en
+  verde. `mypy` solo reporta los 3 avisos previos de `training/finetune.py` (torch/peft/transformers no
+  instalados sin el extra `train`). Conexión a XM con `certifi` (sin truststore) comprobada: el
+  servidor ya envía el certificado intermedio, así que en Linux funciona sin cambios en `xm_client.py`.
+- **Despliegue:** main file `src/matriz/ui/app.py`, Python 3.12, sin secretos (IA apagada por defecto).
+- **Riesgos:** la caché Parquet en Streamlit Cloud es efímera (se vuelve a descargar al reiniciar); si
+  XM vuelve a omitir el intermedio, habrá que incluirlo en un bundle de certificados.
+
 ### 2026-12-12 — Dataset de entrenamiento (Sprint 5)
 
 - **Contexto / motivo:** preparar ejemplos "resumen → análisis" con datos reales de XM.

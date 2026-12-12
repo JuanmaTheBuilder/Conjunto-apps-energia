@@ -24,6 +24,8 @@ class Container:
 
     xm: XMDataPort
     analyst: AnalystPort
+    # False cuando no hay modelo configurado (backend "null"): la UI oculta el botón de IA.
+    ia_activada: bool = True
 
 
 def build_container(
@@ -36,10 +38,15 @@ def build_container(
         xm = CachedXMData(origen=XMClient(), carpeta=Path(settings.cache_dir))
     if analyst is None:
         analyst = build_analyst(settings)
-    return Container(xm=xm, analyst=analyst)
+    return Container(xm=xm, analyst=analyst, ia_activada=ia_configurada(settings))
+
+
+def ia_configurada(settings: Settings) -> bool:
+    """True si hay un modelo de IA configurado (hoy solo Ollama)."""
+    return settings.analyst_backend == "ollama"
 
 
 def build_analyst(settings: Settings) -> AnalystPort:
-    if settings.analyst_backend == "ollama":
+    if ia_configurada(settings):
         return OllamaAnalyst(modelo=settings.analyst_model, base_url=settings.ollama_url)
     return NullAnalyst()

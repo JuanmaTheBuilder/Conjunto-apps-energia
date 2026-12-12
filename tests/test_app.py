@@ -55,14 +55,15 @@ def _analista() -> AnalystPort:
     return _AnalistaFalso()
 
 
-def _parchear(monkeypatch: pytest.MonkeyPatch, xm: XMDataPort) -> None:
+def _parchear(monkeypatch: pytest.MonkeyPatch, xm: XMDataPort, ia_activada: bool = True) -> None:
     """Sustituye el contenedor real por uno falso y vacía la caché de Streamlit.
 
     La caché es necesaria: sin ella, una prueba podría recibir datos de la anterior.
     """
     st.cache_data.clear()
     monkeypatch.setattr(
-        "matriz.ui.data.get_container", lambda: Container(xm=xm, analyst=_analista())
+        "matriz.ui.data.get_container",
+        lambda: Container(xm=xm, analyst=_analista(), ia_activada=ia_activada),
     )
 
 
@@ -98,6 +99,13 @@ def test_el_boton_analizar_muestra_el_texto_y_avisa_cifras_sin_respaldo(
     textos = [m.value for m in at.markdown]
     assert any("La generación fue alta" in t for t in textos)
     assert any("99999" in w.value for w in at.warning)  # cifra que no está en el resumen
+
+
+def test_sin_ia_configurada_no_hay_boton_analizar(monkeypatch: pytest.MonkeyPatch) -> None:
+    _parchear(monkeypatch, _xm_falso(), ia_activada=False)
+    at = _app().run()
+    assert not at.exception
+    assert not [b for b in at.button if b.label == "Analizar con IA"]
 
 
 @pytest.mark.parametrize(
