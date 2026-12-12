@@ -50,7 +50,7 @@ Si existen dos soluciones, elegir la más sencilla.
 # Arquitectura
 
 Respetar estrictamente `02_ARCHITECTURE.md`. **La UI solo representa información; la lógica pertenece al
-dominio.** El dominio es puro (sin Streamlit, sin pydataxm, sin Ollama). Todo acceso a servicios externos
+dominio.** El dominio es puro (sin Streamlit, sin requests, sin Ollama). Todo acceso a servicios externos
 (API de XM, caché, modelo de IA) se hace mediante adaptadores que implementan puertos del dominio.
 Las fronteras entre capas se verifican con `import-linter`.
 
@@ -58,10 +58,12 @@ Las fronteras entre capas se verifican con `import-linter`.
 
 # Datos
 
-- Los datos de XM se descargan con `pydataxm` y se guardan en una caché local (Parquet). Nunca consultar
-  la API desde la UI.
-- No modificar ni inventar datos. Los nombres de métricas y columnas de XM se **verifican contra la API
-  real** (Sprint 2), no se asumen.
+- Los datos de XM se descargan con un cliente propio (`infrastructure/xm_client.py`, requests + truststore)
+  y se guardan en una caché local (Parquet). Nunca consultar la API desde la UI. Se usa un cliente propio
+  y no `pydataxm` porque el servidor de XM no envía su certificado intermedio y la librería falla al
+  conectar; `truststore` usa los certificados de Windows, sin desactivar la verificación SSL.
+- No modificar ni inventar datos. Los nombres de métricas y columnas de XM están **verificados contra la
+  API real** (Sprint 2).
 
 ---
 

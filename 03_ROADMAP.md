@@ -48,7 +48,7 @@ Crear la base técnica.
 Obtener y limpiar los datos reales.
 
 ## Entregables
-- `XMDataPort` + `xm_client` (con `pydataxm`) + `parquet_cache`.
+- `XMDataPort` + `xm_client` (cliente propio con `requests`; no se usa `pydataxm` porque falla con el certificado de XM) + `parquet_cache`.
 - Paso de 24 columnas horarias a formato largo.
 - Cruce `Gene/Recurso` con `ListadoRecursos` para obtener la fuente.
 - Verificación de nombres de métricas/columnas contra la API real; actualizar PRD si difieren.
@@ -107,7 +107,7 @@ Preparar los ejemplos para ajustar el modelo.
 Especializar el modelo.
 
 ## Entregables
-- Notebook de Colab con LoRA (Unsloth) sobre un Qwen2.5 pequeño.
+- LoRA sobre Qwen2.5-0.5B-Instruct en CPU (transformers + peft), sin GPU. Sin Colab.
 - Exportación a GGUF, `Modelfile` y `ollama create matriz-analista`.
 - Comparación modelo base vs. ajustado en los 20 casos de prueba.
 
