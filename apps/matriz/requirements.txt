@@ -1,0 +1,2 @@
+# Dependencias para Streamlit Community Cloud: instala el paquete "matriz" desde pyproject.toml.
+.

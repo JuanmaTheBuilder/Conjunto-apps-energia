@@ -1,0 +1,25 @@
+# Modelfile: crea en Ollama el modelo ajustado "matriz-analista".
+#
+# Crear (desde la raíz del repo, con Ollama abierto):
+#   ollama create matriz-analista -f training/Modelfile
+#
+# FROM apunta a la carpeta que genera training/finetune.py (pesos en formato safetensors).
+# Ollama convierte esos pesos al formato propio al crear el modelo.
+FROM ./output/merged
+
+# Misma plantilla de chat que usa Qwen2.5 (los mensajes llegan con rol system/user/assistant).
+TEMPLATE """{{- if .System }}<|im_start|>system
+{{ .System }}<|im_end|>
+{{ else }}<|im_start|>system
+Eres un asistente útil.<|im_end|>
+{{ end }}{{- range .Messages }}<|im_start|>{{ .Role }}
+{{ .Content }}<|im_end|>
+{{ end }}<|im_start|>assistant
+"""
+
+# Fin de turno de Qwen: sin esto el modelo podría seguir escribiendo.
+PARAMETER stop "<|im_end|>"
+
+# Los mismos valores que usa la app (src/matriz/infrastructure/ollama_analyst.py).
+PARAMETER temperature 0.2
+PARAMETER num_predict 220

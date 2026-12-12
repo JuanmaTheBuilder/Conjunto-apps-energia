@@ -1,0 +1,106 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "matriz"
+version = "0.1.0"
+description = "Dashboard de la matriz energética colombiana con datos de XM y análisis con IA local"
+requires-python = ">=3.11"
+dependencies = [
+    "streamlit>=1.40",
+    "python-dotenv>=1.0",
+    "pandas>=2.2",
+    "pyarrow>=17",
+    "requests>=2.32",
+    "truststore>=0.10",
+    "plotly>=5.24",
+]
+
+[project.optional-dependencies]
+dev = [
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "pytest>=8.3",
+    "import-linter>=2.1",
+    "pandas-stubs",
+    "types-requests",
+]
+
+# Solo para reentrenar el modelo (Sprint 6). Torch se instala en versión CPU: ver README.
+train = [
+    "torch>=2.4",
+    "transformers>=4.46",
+    "peft>=0.13",
+    "datasets>=3.0",
+    "accelerate>=1.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+matriz = ["i18n/*.json"]
+
+# --- Calidad: estilo -------------------------------------------------------
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+# Los .md son documentación; el README original no está en UTF-8 y ruff no puede leerlo.
+extend-exclude = ["*.md"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+# --- Calidad: tipos --------------------------------------------------------
+[tool.mypy]
+strict = true
+files = ["src", "tests", "training"]
+
+[[tool.mypy.overrides]]
+module = ["streamlit.*", "plotly.*"]
+ignore_missing_imports = true
+
+# --- Pruebas ---------------------------------------------------------------
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = ["network: prueba que llama a la API real de XM (se salta por defecto)"]
+addopts = "-m 'not network'"
+
+# --- Fronteras de arquitectura (ver 02_ARCHITECTURE.md, sección 11) ---------
+[tool.importlinter]
+root_package = "matriz"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "El dominio es puro"
+type = "forbidden"
+source_modules = ["matriz.domain"]
+forbidden_modules = [
+    "matriz.application",
+    "matriz.infrastructure",
+    "matriz.ui",
+    "matriz.composition",
+    "streamlit",
+    "pydataxm",
+    "ollama",
+]
+
+[[tool.importlinter.contracts]]
+name = "La UI y los casos de uso no tocan la infraestructura"
+type = "forbidden"
+source_modules = ["matriz.ui", "matriz.application"]
+forbidden_modules = ["matriz.infrastructure"]
+# La UI puede usar composition, que sí importa infrastructure (indirecto permitido).
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "Las páginas de la UI son independientes entre sí"
+type = "independence"
+modules = [
+    "matriz.ui.pages.generacion",
+    "matriz.ui.pages.demanda",
+    "matriz.ui.pages.precio",
+]
