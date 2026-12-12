@@ -14,6 +14,7 @@ dependencies = [
     "pyarrow>=17",
     "requests>=2.32",
     "truststore>=0.10",
+    "plotly>=5.24",
 ]
 
 [project.optional-dependencies]
@@ -49,7 +50,7 @@ strict = true
 files = ["src", "tests"]
 
 [[tool.mypy.overrides]]
-module = ["streamlit.*"]
+module = ["streamlit.*", "plotly.*"]
 ignore_missing_imports = true
 
 # --- Pruebas ---------------------------------------------------------------
@@ -84,3 +85,12 @@ source_modules = ["matriz.ui", "matriz.application"]
 forbidden_modules = ["matriz.infrastructure"]
 # La UI puede usar composition, que sí importa infrastructure (indirecto permitido).
 allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "Las páginas de la UI son independientes entre sí"
+type = "independence"
+modules = [
+    "matriz.ui.pages.generacion",
+    "matriz.ui.pages.demanda",
+    "matriz.ui.pages.precio",
+]

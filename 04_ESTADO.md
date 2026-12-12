@@ -15,7 +15,7 @@
 | 0 | Documentación base | ✅ Hecho |
 | 1 | Fundación del proyecto | ✅ Hecho |
 | 2 | Datos de XM | ✅ Hecho |
-| 3 | Dashboard | ⏳ Pendiente |
+| 3 | Dashboard | ✅ Hecho |
 | 4 | IA base (sin entrenar) | ⏳ Pendiente |
 | 5 | Dataset de entrenamiento | ⏳ Pendiente |
 | 6 | Fine-tuning | ⏳ Pendiente |
@@ -26,6 +26,31 @@ Leyenda: ✅ Hecho · 🔄 En curso · ⚠️ Parcial · ⏳ Pendiente.
 ---
 
 ## 2. Registro de cambios / ajustes
+
+### 2026-12-12 — Dashboard (Sprint 3)
+
+- **Contexto / motivo:** mostrar los datos de XM en tres páginas, sin IA todavía.
+- **Qué cambió:**
+  - Tres páginas: generación por fuente (KPI, área diaria y dona), demanda (comercial vs. real) y precio
+    de bolsa (KPI, serie horaria y perfil del día).
+  - Cálculos puros en `domain/metrics.py` (participación, % renovable, hora pico, resumen del precio).
+  - Filtro de fechas en la barra lateral (30 días, terminando hace 3 días por el retraso de XM).
+  - `ui/data.py` cachea las consultas con `st.cache_data`; `ui/components/cargas.py` muestra el error si
+    XM no responde.
+  - `XMUnavailable` se movió a `domain/errors.py` para que la UI lo reconozca sin importar infraestructura.
+  - Nuevo contrato de `import-linter`: las páginas no se importan entre sí.
+- **Verificación:**
+  - `ruff`, `mypy --strict`, `pytest` (60 pruebas) y `lint-imports` (3 contratos) en verde.
+  - `streamlit run` responde en `/_stcore/health`.
+  - Con datos reales de XM (30 días): generación 7.569,4 GWh, 61,3 % renovable, fuente dominante hidráulica;
+    demanda y precio renderizan sin errores.
+- **Decisiones / riesgos:**
+  - La prueba de la app (`tests/test_app.py`) usa datos falsos y limpia la caché de Streamlit entre pruebas.
+  - Pendiente de confirmar: la demanda comercial total (7.207 GWh) queda por encima de la real (7.086 GWh)
+    en el periodo. No he verificado en la documentación de XM la definición exacta de cada métrica; el
+    texto de la página lo describe de forma aproximada.
+- **Pendiente:** Sprint 4 (IA base).
+
 
 ### 2026-12-12 — Datos de XM (Sprint 2)
 

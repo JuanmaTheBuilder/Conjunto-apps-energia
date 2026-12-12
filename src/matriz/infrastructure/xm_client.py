@@ -21,6 +21,7 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 from matriz.domain.entities import DateRange
+from matriz.domain.errors import XMUnavailable
 from matriz.domain.transform import hourly_records_to_frame, split_range, wide_to_long
 
 log = logging.getLogger(__name__)
@@ -78,10 +79,6 @@ class XMClient:
             raise XMUnavailable(f"No se pudo consultar XM ({path}): {exc}") from exc
         datos = respuesta.json()
         return cast(list[dict[str, Any]], datos.get("Items", []))
-
-
-class XMUnavailable(RuntimeError):
-    """La API de XM no respondió o devolvió un error."""
 
 
 def _build_session() -> _Poster:

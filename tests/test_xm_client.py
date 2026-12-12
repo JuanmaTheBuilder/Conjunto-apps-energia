@@ -7,7 +7,8 @@ import pytest
 import requests
 
 from matriz.domain.entities import DateRange
-from matriz.infrastructure.xm_client import XMClient, XMUnavailable
+from matriz.domain.errors import XMUnavailable
+from matriz.infrastructure.xm_client import XMClient
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
