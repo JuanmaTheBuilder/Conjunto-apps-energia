@@ -14,7 +14,7 @@
 |-------:|------|--------|
 | 0 | Documentación base | ✅ Hecho |
 | 1 | Fundación del proyecto | ✅ Hecho |
-| 2 | Datos de XM | ⏳ Pendiente |
+| 2 | Datos de XM | ✅ Hecho |
 | 3 | Dashboard | ⏳ Pendiente |
 | 4 | IA base (sin entrenar) | ⏳ Pendiente |
 | 5 | Dataset de entrenamiento | ⏳ Pendiente |
@@ -26,6 +26,33 @@ Leyenda: ✅ Hecho · 🔄 En curso · ⚠️ Parcial · ⏳ Pendiente.
 ---
 
 ## 2. Registro de cambios / ajustes
+
+### 2026-12-12 — Datos de XM (Sprint 2)
+
+- **Contexto / motivo:** obtener y limpiar los datos reales de generación, demanda y precio.
+- **Qué cambió:**
+  - Cliente propio `infrastructure/xm_client.py` (requests + truststore). Se descartó `pydataxm`: el
+    servidor de XM no envía su certificado intermedio y la librería falla al conectar.
+  - Caché Parquet por métrica y mes (`infrastructure/parquet_cache.py`).
+  - Casos de uso `get_generation_mix`, `get_demand` y `get_spot_price`.
+  - Clasificación de fuentes (`domain/sources.py`) y transformación de 24 columnas horarias a formato
+    largo (`domain/transform.py`).
+  - Script `scripts/descargar.py AAAA-MM`.
+- **Verificación contra la API real:**
+  - Métricas confirmadas en `ListadoMetricas`: `Gene/Recurso`, `DemaCome/Sistema`, `DemaReal/Sistema`,
+    `PrecBolsNaci/Sistema` (máximo 31 días por consulta).
+  - `ListadoRecursos` se pide con entidad `Sistema` (no `Recurso`).
+  - La API devuelve **una entrada por planta** dentro de `Items`, no una lista de plantas por fecha.
+  - Un día de noviembre de 2026: generación por planta = 217,2 GWh; demanda comercial ≈ 214 GWh. La
+    generación por fuente suma exactamente el total por planta.
+  - La prueba de red `pytest -m network` pasa.
+- **Pruebas:** 40 pruebas sin red en verde; con puertos falsos y fixtures reales de XM.
+- **Decisiones / riesgos:**
+  - Los datos de `Type` mezclan `SOLAR` y `Solar`: la clasificación usa `EnerSource`, que es más fino.
+  - `CACHE_DIR` se guarda fuera de git (`data/cache/` en `.gitignore`).
+  - La caché refresca el mes reciente cada día, y un mes descargado antes de cerrar se vuelve a bajar.
+- **Pendiente:** Sprint 3 (dashboard).
+
 
 ### 2026-12-11 — Fundación del proyecto (Sprint 1)
 

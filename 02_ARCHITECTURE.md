@@ -27,7 +27,7 @@ mantenible, desacoplado y fácil de explicar.
 
 - **Plataforma:** aplicación web local · **Lenguaje:** Python 3.11+
 - **UI:** Streamlit + Plotly
-- **Datos:** `pydataxm` (API de XM) + pandas · **Caché:** Parquet en disco (`data/cache/`)
+- **Datos:** cliente propio sobre `requests` + `truststore` (API de XM) + pandas · **Caché:** Parquet en disco (`data/cache/`)
 - **IA en ejecución:** Ollama (modelo local, inicialmente `qwen2.5:1.5b`), detrás de un puerto
 - **Fine-tuning (Sprints 5–7):** LoRA con Unsloth en Google Colab → GGUF → Ollama
 - **Configuración:** variables de entorno (`.env`) · **i18n:** archivo `i18n/es.json`
@@ -80,7 +80,8 @@ data/cache/        # Parquet (ignorado por git)
 
 - **domain/metrics** — convierte series en cifras clave y en el resumen que recibe la IA.
 - **application/** — un caso de uso por pantalla + `analyze_chart`.
-- **infrastructure/xm_client** — habla con `pydataxm`; pasa de 24 columnas a formato largo.
+- **infrastructure/xm_client** — habla con la API de XM (`/hourly` y `/lists`) con `requests`.
+- **infrastructure/parquet_cache** — envuelve al cliente y guarda un archivo Parquet por métrica y mes.
 - **infrastructure/ollama_analyst** — redacta el análisis; `null_analyst` devuelve "IA no disponible".
 - **ui/pages** — una página por dashboard; las páginas no se importan entre sí.
 
@@ -124,7 +125,7 @@ se vuelve a descargar de XM.
 
 `import-linter` con contratos en `pyproject.toml`:
 
-- `domain` no importa `application`, `infrastructure` ni `ui`, ni `streamlit`, `pydataxm` ni `ollama`.
+- `domain` no importa `application`, `infrastructure` ni `ui`, ni `streamlit`, `requests` ni `ollama`.
 - `ui` y `application` no importan `infrastructure`.
 - Solo `composition.py` importa `infrastructure`.
 - Las páginas de `ui/pages` no se importan entre sí.
