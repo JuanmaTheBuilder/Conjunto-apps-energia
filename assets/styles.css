@@ -1,0 +1,98 @@
+/* Paleta común con el tema de las 3 apps de Streamlit (.streamlit/config.toml). */
+:root {
+  --acento: #c2410c;
+  --acento-suave: #fff1e8;
+  --fondo: #ffffff;
+  --fondo-2: #f6f4ef;
+  --texto: #1c1917;
+  --texto-2: #57534e;
+  --borde: #e7e2d9;
+  --real: #15803d;
+  --real-suave: #ecfdf3;
+  --radio: 14px;
+  --ancho: 1180px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--texto);
+  background: var(--fondo);
+  line-height: 1.55;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
+a { color: inherit; }
+h1, h2 { line-height: 1.2; margin: 0 0 .5rem; letter-spacing: -0.01em; }
+h1 { font-size: clamp(1.8rem, 3.5vw, 2.6rem); }
+p { margin: 0 0 .75rem; }
+
+/* Barra superior */
+.barra { position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--borde); }
+.barra-interior { max-width: var(--ancho); margin: 0 auto; padding: .7rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.marca { display: flex; align-items: center; gap: .55rem; font-weight: 700; text-decoration: none; }
+.marca-sol { width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fdba74, var(--acento)); box-shadow: 0 0 0 4px var(--acento-suave); }
+nav { display: flex; gap: .25rem; flex-wrap: wrap; }
+nav a { display: flex; align-items: center; gap: .4rem; padding: .45rem .75rem; border-radius: 999px; text-decoration: none; color: var(--texto-2); font-size: .95rem; }
+nav a:hover { background: var(--fondo-2); color: var(--texto); }
+nav a.activo { background: var(--acento-suave); color: var(--acento); font-weight: 600; }
+.nav-paso { font-size: .75rem; font-variant-numeric: tabular-nums; opacity: .7; }
+
+.contenedor { width: 100%; max-width: var(--ancho); margin: 0 auto; padding: 2rem 1.25rem 3rem; flex: 1; }
+.antetitulo { color: var(--acento); font-weight: 600; font-size: .85rem; text-transform: uppercase; letter-spacing: .08em; margin-bottom: .4rem; }
+.pregunta { font-size: 1.1rem; color: var(--texto); font-weight: 500; }
+
+/* Portada */
+.hero { padding: 2rem 0 2.5rem; max-width: 760px; }
+.hero-texto { font-size: 1.1rem; color: var(--texto-2); }
+.tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+.tarjeta { position: relative; display: flex; flex-direction: column; padding: 1.5rem; border: 1px solid var(--borde); border-radius: var(--radio); text-decoration: none; background: var(--fondo); transition: border-color .15s, box-shadow .15s, transform .15s; }
+.tarjeta:hover { border-color: var(--acento); box-shadow: 0 10px 30px rgba(28,25,23,.08); transform: translateY(-2px); }
+.tarjeta p { color: var(--texto-2); }
+.tarjeta .pregunta { color: var(--texto); }
+.tarjeta-paso { font-size: 2rem; font-weight: 800; color: var(--acento); opacity: .35; line-height: 1; margin-bottom: .75rem; }
+.tarjeta .cifras { grid-template-columns: 1fr; margin: .5rem 0 1rem; }
+.tarjeta-ir { margin-top: auto; font-weight: 600; color: var(--acento); }
+
+/* Cifras clave */
+.cifras { list-style: none; padding: 0; margin: 1.5rem 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .75rem; }
+.cifras li { background: var(--fondo-2); border-radius: 10px; padding: .75rem 1rem; display: flex; flex-direction: column; }
+.cifras strong { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.cifras span { font-size: .88rem; color: var(--texto-2); }
+
+/* Página de proyecto */
+.cabecera { display: grid; grid-template-columns: 1.6fr 1fr; gap: 2rem; align-items: start; }
+.cabecera > div > p { color: var(--texto-2); }
+.cabecera > div > .pregunta { color: var(--texto); }
+.como { background: var(--fondo-2); border-radius: var(--radio); padding: 1.25rem 1.4rem; }
+.como h2 { font-size: 1.05rem; }
+.como ol { padding-left: 1.2rem; margin: 0 0 1rem; color: var(--texto-2); }
+.como li { margin-bottom: .4rem; }
+.etiquetas { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.etiquetas li { font-size: .8rem; padding: .2rem .6rem; border-radius: 999px; background: var(--fondo); border: 1px solid var(--borde); }
+.aviso { padding: .65rem .9rem; border-radius: 10px; font-size: .92rem; }
+.aviso-simulado { background: var(--acento-suave); color: #7c2d12; }
+.aviso-real { background: var(--real-suave); color: #14532d; }
+.acciones { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
+.boton { display: inline-block; padding: .6rem 1rem; border-radius: 10px; background: var(--acento); color: #fff; text-decoration: none; font-weight: 600; font-size: .95rem; }
+.boton:hover { filter: brightness(1.08); }
+.boton-sec { background: var(--fondo); color: var(--texto); border: 1px solid var(--borde); }
+.boton-sec:hover { background: var(--fondo-2); }
+
+/* Visor de la app */
+.visor { position: relative; border: 1px solid var(--borde); border-radius: var(--radio); overflow: hidden; background: var(--fondo); height: min(1100px, 88vh); min-height: 640px; }
+.visor iframe { width: 100%; height: 100%; border: 0; display: block; }
+.cargando { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: 2rem; text-align: center; color: var(--texto-2); background: var(--fondo); }
+.spinner { width: 36px; height: 36px; border-radius: 50%; border: 3px solid var(--borde); border-top-color: var(--acento); animation: girar 1s linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }
+.visor-vacio { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 2rem; min-height: 320px; height: auto; background: var(--fondo-2); border-style: dashed; color: var(--texto-2); }
+.pequeno { font-size: .88rem; }
+
+.siguiente { display: flex; flex-direction: column; gap: .2rem; margin-top: 2rem; padding: 1.25rem 1.5rem; border: 1px solid var(--borde); border-radius: var(--radio); text-decoration: none; }
+.siguiente span { color: var(--texto-2); font-size: .9rem; }
+.siguiente:hover { border-color: var(--acento); }
+
+.pie { border-top: 1px solid var(--borde); color: var(--texto-2); font-size: .88rem; }
+.pie p { max-width: var(--ancho); margin: 0 auto; padding: 1.25rem; }
+
+@media (max-width: 860px) {
+  .cabecera { grid-template-columns: 1fr; }
+  .visor { min-height: 560px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
