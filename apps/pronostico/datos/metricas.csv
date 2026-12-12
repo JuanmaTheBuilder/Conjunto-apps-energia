@@ -1,0 +1,8 @@
+horizonte_h,metodo,mae_kw,rmse_kw,mae_despejado_kw,mae_nublado_kw
+0,modelo_clima_real,1.068,1.475,1.839,0.967
+24,modelo,3.015,4.234,4.188,2.747
+24,linea_base,10.053,14.871,12.855,9.885
+48,modelo,5.231,7.559,6.963,4.876
+48,linea_base,10.605,15.93,11.077,10.221
+72,modelo,7.792,11.57,11.091,7.165
+72,linea_base,9.662,14.434,8.294,9.254
